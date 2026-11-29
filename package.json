@@ -1,6 +1,6 @@
 {
   "name": "@gorth-com/principle",
-  "version": "0.0.0-alpha.12",
+  "version": "0.0.0-beta.1",
   "description": "Configurable Hono middleware and server integrations for HTTP APIs, JOSE, email, and OTP in the gorth-io ecosystem.",
   "type": "module",
   "author": "Gorthenburg",
@@ -16,12 +16,12 @@
   ],
   "repository": {
     "type": "git",
-    "tag": "alpha",
+    "tag": "beta",
     "url": "git+https://github.com/gorth-com/base-principle.git"
   },
   "publishConfig": {
     "access": "public",
-    "tag": "alpha",
+    "tag": "beta",
     "registry": "https://registry.npmjs.org"
   },
   "main": "./dist/index.cjs",
@@ -115,17 +115,17 @@
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
     "tsdown": "^0.23.7",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "hono": "^4.13.21",
+    "hono": "^4.13.23",
     "hono-openapi": "^1.6.0",
     "hono-rate-limiter": "^0.5.4"
   }

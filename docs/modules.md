@@ -1,30 +1,36 @@
 # Shared backend infrastructure
 
-Use narrow public subpaths from `@gorth-io/principle`. Existing Hono integrations
+Use narrow public subpaths from `@gorth-com/principle`. Existing Hono integrations
 remain available; Nitro hosts do not need to import the Hono configuration.
 
-| Entry | API | Host supplies |
-| --- | --- | --- |
-| `configs/nitro` | `createNitroMiddleware` | Native `toResponse`, body/CORS/security/timeout/rate policy; optional cooperative cancellation hook |
-| `configs/nitro` | `createNitroRequestGuard` | Verifier, failure projection, identity assignment; mount explicitly on protected routes |
-| `configs/nitro` | `createNitroErrorHandler` | Explicit domain/native error projection and optional sanitized diagnostics |
-| `modules/http` | `createHttpMiddleware` | Web Request/Response callbacks and explicit policy; no env/listener/global store |
-| `modules/http` | `checkRequestBody`, `compressHttpResponse` | Reuse byte limits/compression while retaining an existing host middleware's response, quota and proxy policy |
-| `modules/error` | `errorResponse`, `createErrorHandler` | Public status/code/headers/details; compatible with Structure's safe projections |
-| `modules/rate-limit` | `createRateLimitStore`, `createRequestRateLimit` | Atomic shared storage, namespace, trusted client key, quota and health skip policy |
-| `modules/outbound` | `createOutboundClient`, `parseRetryAfter`, `OutboundError` | Exact allowed origins, fetch transport, body/timeout bounds and explicit replay policy |
+| Entry                | API                                                        | Host supplies                                                                                                |
+| -------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `configs/nitro`      | `createNitroMiddleware`                                    | Native `toResponse`, body/CORS/security/timeout/rate policy; optional cooperative cancellation hook          |
+| `configs/nitro`      | `createNitroRequestGuard`                                  | Verifier, failure projection, identity assignment; mount explicitly on protected routes                      |
+| `configs/nitro`      | `createNitroErrorHandler`                                  | Explicit domain/native error projection and optional sanitized diagnostics                                   |
+| `modules/http`       | `createHttpMiddleware`                                     | Web Request/Response callbacks and explicit policy; no env/listener/global store                             |
+| `modules/http`       | `checkRequestBody`, `compressHttpResponse`                 | Reuse byte limits/compression while retaining an existing host middleware's response, quota and proxy policy |
+| `modules/error`      | `errorResponse`, `createErrorHandler`                      | Public status/code/headers/details; compatible with Structure's safe projections                             |
+| `modules/rate-limit` | `createRateLimitStore`, `createRequestRateLimit`           | Atomic shared storage, namespace, trusted client key, quota and health skip policy                           |
+| `modules/outbound`   | `createOutboundClient`, `parseRetryAfter`, `OutboundError` | Exact allowed origins, fetch transport, body/timeout bounds and explicit replay policy                       |
 
 ## Nitro 3 / H3 integration
 
 ```ts
 import { toResponse, HTTPError, type H3Event } from "nitro/h3";
-import { serviceFailure } from "@gorth-io/structure/modules/http";
-import { createNitroMiddleware, createNitroErrorHandler } from "@gorth-io/principle/configs/nitro";
+import { serviceFailure } from "@gorth-com/structure/modules/http";
+import {
+  createNitroMiddleware,
+  createNitroErrorHandler,
+} from "@gorth-com/principle/configs/nitro";
 
 const onError = createNitroErrorHandler({
   project(error) {
     if (error instanceof HTTPError) {
-      return new Response(error.message, { status: error.status, headers: error.headers });
+      return new Response(error.message, {
+        status: error.status,
+        headers: error.headers,
+      });
     }
     return serviceFailure(error);
   },
@@ -42,7 +48,9 @@ export default createNitroMiddleware<H3Event>({
     key: trustedClientKey,
     skip: isHealthProbe,
   },
-  onSignal: (event, signal) => { event.context.operationSignal = signal; },
+  onSignal: (event, signal) => {
+    event.context.operationSignal = signal;
+  },
 });
 ```
 
@@ -84,7 +92,9 @@ cache tokens, keep credentials, or decide service destinations.
 ```ts
 // Native Better Auth constructs client authentication in Structure.
 const { url, ...grant } = await createMachineTokenRequest(machineOptions);
-const transport = createOutboundClient({ allowedOrigins: registeredTokenOrigins });
+const transport = createOutboundClient({
+  allowedOrigins: registeredTokenOrigins,
+});
 const token = parseMachineToken(await transport.json(url, grant));
 ```
 
@@ -92,9 +102,10 @@ Run `bun run typecheck`, `bun run test:types`, `bun run test`, `bun run build`.
 For native integration against an already installed Nitro host, run
 `bun run test:nitro ../resource-interaction`; this does not start its app, import
 its DB/env configuration, install/link packages or change the consumer.
+
 ## Vercel telemetry adapter
 
-`@gorth-io/principle/configs/vercel` exposes `registerVercelTelemetry(serviceName, enabled)`.
+`@gorth-com/principle/configs/vercel` exposes `registerVercelTelemetry(serviceName, enabled)`.
 The host explicitly enables it only in Vercel, with no external OTLP collector configured.
 The adapter uses `@vercel/otel`; it does not implement a tracing transport.
 Completed spans retain timing, trace linkage, HTTP method and numeric status. URL/query,

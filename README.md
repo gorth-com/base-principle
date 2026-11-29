@@ -1,21 +1,21 @@
-# @gorth-io/principle
+# @gorth-com/principle
 
 Configurable Hono middleware and server integrations for the **gorth-io** ecosystem.
 
-| Includes | Public imports |
-| --- | --- |
-| HTTP application configuration | `@gorth-io/principle/configs/hono` |
-| Middleware configuration | `@gorth-io/principle/configs/*` |
-| Application factory | `@gorth-io/principle/modules/application` |
-| JOSE and JWT helpers | `@gorth-io/principle/cores/jose`, `cores/jsonwebtoken` |
-| Email, OTP, and QR integrations | `@gorth-io/principle/cores/nodemailer`, `cores/otplib`, `cores/qrcode` |
+| Includes                        | Public imports                                                          |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| HTTP application configuration  | `@gorth-com/principle/configs/hono`                                     |
+| Middleware configuration        | `@gorth-com/principle/configs/*`                                        |
+| Application factory             | `@gorth-com/principle/modules/application`                              |
+| JOSE and JWT helpers            | `@gorth-com/principle/cores/jose`, `cores/jsonwebtoken`                 |
+| Email, OTP, and QR integrations | `@gorth-com/principle/cores/nodemailer`, `cores/otplib`, `cores/qrcode` |
 
 ## Installation
 
 Use Node.js 24 and install from the npm registry with Bun:
 
 ```bash
-bun add @gorth-io/principle
+bun add @gorth-com/principle
 ```
 
 Hono is a peer dependency for the HTTP application and middleware entrypoints.
@@ -26,7 +26,7 @@ Example dependency declaration (`0.0.0` is a demo version; replace it with an av
 ```json
 {
   "dependencies": {
-    "@gorth-io/principle": "0.0.0"
+    "@gorth-com/principle": "0.0.0"
   }
 }
 ```
@@ -34,10 +34,10 @@ Example dependency declaration (`0.0.0` is a demo version; replace it with an av
 ## Configure an existing app
 
 ```ts
-import { Hono } from "hono"
-import { configureHono } from "@gorth-io/principle/configs/hono"
+import { Hono } from "hono";
+import { configureHono } from "@gorth-com/principle/configs/hono";
 
-const app = new Hono<AppEnv>()
+const app = new Hono<AppEnv>();
 
 configureHono(app, {
   development: isDevelopment,
@@ -52,12 +52,12 @@ configureHono(app, {
     keyGenerator: getTrustedClientKey,
     skip: (c) => c.req.path === "/auth" || c.req.path.startsWith("/auth/"),
   },
-})
+});
 
-app.route("/auth", authRoutes)
-app.route("/user", userRoutes)
+app.route("/auth", authRoutes);
+app.route("/user", userRoutes);
 
-export default app
+export default app;
 ```
 
 All values in the example come from the owning app. Call `configureHono` once,
@@ -106,8 +106,8 @@ Install this package in the Next.js app that uses its backend helpers. Import
 specific public subpaths from Route Handlers, Server Actions or server utilities:
 
 ```ts
-import "server-only"
-import { jwtVerify, createRemoteJWKSet } from "@gorth-io/principle/cores/jose"
+import "server-only";
+import { jwtVerify, createRemoteJWKSet } from "@gorth-com/principle/cores/jose";
 ```
 
 `cores/jose` re-exports all named exports and types from jose; there is no default
@@ -134,5 +134,5 @@ Tests verify public ESM/CJS exports, typed consumer contracts, and middleware po
 
 ## Related packages
 
-- [@gorth-io/primitive](https://www.npmjs.com/package/@gorth-io/primitive): React UI, themes, and application components.
-- [@gorth-io/structure](https://www.npmjs.com/package/@gorth-io/structure): HTTP, authentication coordination, and data infrastructure.
+- [@gorth-com/primitive](https://www.npmjs.com/package/@gorth-com/primitive): React UI, themes, and application components.
+- [@gorth-com/structure](https://www.npmjs.com/package/@gorth-com/structure): HTTP, authentication coordination, and data infrastructure.

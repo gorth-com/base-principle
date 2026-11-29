@@ -6,8 +6,8 @@ import {
   createNitroMiddleware,
   createNitroRequestGuard,
   createNitroErrorHandler,
-} from "@gorth-io/principle/configs/nitro";
-import { errorResponse } from "@gorth-io/principle/modules/error";
+} from "@gorth-com/principle/configs/nitro";
+import { errorResponse } from "@gorth-com/principle/modules/error";
 
 // Use an already installed host SDK; do not install/link Nitro into this library.
 const host = createRequire(resolve(process.argv[2] ?? ".", "package.json"));
@@ -78,7 +78,7 @@ guarded.use(
         code: "invalid_access_token",
         headers: { "WWW-Authenticate": "Bearer" },
       }),
-    assign: () => {},
+    assign: () => { },
   }),
 );
 guarded.get("/item", () => ({ never: true }));
@@ -93,10 +93,10 @@ for (const entry of [
   "modules/outbound",
 ]) {
   assert.ok(Object.keys(hostModule(entry)).length);
-  assert.ok(Object.keys(await import(`@gorth-io/principle/${entry}`)).length);
+  assert.ok(Object.keys(await import(`@gorth-com/principle/${entry}`)).length);
 }
 function hostModule(entry) {
-  return createRequire(import.meta.url)(`@gorth-io/principle/${entry}`);
+  return createRequire(import.meta.url)(`@gorth-com/principle/${entry}`);
 }
 console.log(
   "Native Nitro/H3: raw body, byte limit, protocol headers, sanitized errors, guard and ESM/CJS entries passed.",
