@@ -16,6 +16,17 @@ remain available; Nitro hosts do not need to import the Hono configuration.
 
 ## Nitro 3 / H3 integration
 
+### Modules promoted from apps and services
+
+| Public subpath | Host integration |
+| --- | --- |
+| `modules/http/hono`, `modules/http/request`, `modules/http/request-guard` | Hono request handling and guards. The host supplies invalid-body errors, identity verification and context assignment. |
+| `modules/http/nitro-service`, `modules/http/service-errors` | HTTP policy and error projection. Supply trusted quota keys, an atomic store, native response conversion and native error handling. |
+| `modules/http/directory-origin`, `modules/http/resource-origin`, `modules/http/external-https` | Origin validation and bounded HTTPS transport. Use the external HTTPS module only on Node-compatible servers and keep the application's origin registry checks. |
+| `modules/http/service-health`, `modules/http/route-forwarding` | Health responses and manual-redirect forwarding. Supply the registered destination, authorized request headers and a transport appropriate for the runtime. |
+| `modules/rate-limit/postgres` | Atomic quota storage with an injected query runner and one of the supported table names. |
+| `modules/background/middleware`, `modules/background/queue`, `modules/background/schedule` | Queue dispatch, enqueue after successful mutations and scheduled recovery. Bind the returned handlers to Nitro/Vercel and supply the queue sender, topic and tasks. |
+
 ```ts
 import { toResponse, HTTPError, type H3Event } from "nitro/h3";
 import { serviceFailure } from "@gorth-com/structure/modules/http";

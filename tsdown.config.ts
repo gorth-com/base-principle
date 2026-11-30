@@ -12,6 +12,7 @@ export default defineConfig({
   entry: [
     "src/index.ts",
     "src/lib/*.ts",
+    "src/utils/*.ts",
     "src/cores/**/*.ts",
     // Archived Express configs remain in source, but are not published.
     "src/configs/body-limit.ts",
@@ -27,7 +28,7 @@ export default defineConfig({
     "src/configs/qrcode.ts",
     "src/configs/rate-limit.ts",
     "src/configs/secure-headers.ts",
-    "src/modules/*.ts",
+    "src/modules/**/*.ts",
   ],
   format: ["esm", "cjs"],
   sourcemap: false,
