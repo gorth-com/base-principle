@@ -1,6 +1,6 @@
 {
   "name": "@gorth-com/principle",
-  "version": "0.0.0-beta.2",
+  "version": "0.0.0-beta.3",
   "description": "Configurable Hono middleware and server integrations for HTTP APIs, JOSE, email, and OTP in the gorth-io ecosystem.",
   "type": "module",
   "author": "Gorthenburg",
