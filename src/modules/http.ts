@@ -1,5 +1,8 @@
-import { errorResponse } from "./error";
-import { createRequestRateLimit, type RequestRateLimitOptions } from "./rate-limit";
+import { errorResponse } from "../utils/error";
+import {
+  createRequestRateLimit,
+  type RequestRateLimitOptions,
+} from "./rate-limit";
 
 export interface CorsPolicy {
   origins: readonly string[] | "*";
@@ -34,14 +37,19 @@ function vary(headers: Headers, name: string) {
   const current = headers.get("vary");
   if (
     current !== "*" &&
-    !current?.split(",").some((v) => v.trim().toLowerCase() === name.toLowerCase())
+    !current
+      ?.split(",")
+      .some((v) => v.trim().toLowerCase() === name.toLowerCase())
   )
     headers.set("vary", current ? `${current}, ${name}` : name);
 }
 
 export async function checkRequestBody(request: Request, limit: number) {
   const length = request.headers.get("content-length");
-  if (length && (!/^\d+$/.test(length) || !Number.isSafeInteger(Number(length))))
+  if (
+    length &&
+    (!/^\d+$/.test(length) || !Number.isSafeInteger(Number(length)))
+  )
     throw new HttpPolicyError("invalid_content_length", 400);
   if (length && Number(length) > limit)
     throw new HttpPolicyError("payload_too_large", 413);
@@ -72,10 +80,17 @@ function corsHeaders(
   if (!origin) return;
   if (policy.origins !== "*" && !policy.origins.includes(origin))
     throw new HttpPolicyError("origin_not_allowed", 403);
-  headers.set("Access-Control-Allow-Origin", policy.origins === "*" ? "*" : origin);
-  if (policy.credentials) headers.set("Access-Control-Allow-Credentials", "true");
+  headers.set(
+    "Access-Control-Allow-Origin",
+    policy.origins === "*" ? "*" : origin,
+  );
+  if (policy.credentials)
+    headers.set("Access-Control-Allow-Credentials", "true");
   if (policy.exposeHeaders?.length)
-    headers.set("Access-Control-Expose-Headers", policy.exposeHeaders.join(", "));
+    headers.set(
+      "Access-Control-Expose-Headers",
+      policy.exposeHeaders.join(", "),
+    );
   if (
     request.method !== "OPTIONS" ||
     !request.headers.has("access-control-request-method")
@@ -114,7 +129,10 @@ function corsHeaders(
   return new Response(null, { status: 204, headers });
 }
 
-export function compressHttpResponse(request: Request, response: Response): Response {
+export function compressHttpResponse(
+  request: Request,
+  response: Response,
+): Response {
   if (
     !response.body ||
     request.method === "HEAD" ||
@@ -166,11 +184,13 @@ export function compressHttpResponse(request: Request, response: Response): Resp
 
 /** Web-standard policy mechanism. No env, listener, hidden proxy trust or in-memory limiter. */
 export function createHttpMiddleware(options: HttpMiddlewareOptions) {
-  const timeoutMs = options.timeoutMs === false ? false : (options.timeoutMs ?? 30_000);
+  const timeoutMs =
+    options.timeoutMs === false ? false : (options.timeoutMs ?? 30_000);
   if (
     !Number.isSafeInteger(options.maxBodySize) ||
     options.maxBodySize < 0 ||
-    (timeoutMs !== false && (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1)) ||
+    (timeoutMs !== false &&
+      (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1)) ||
     (options.cors?.origins === "*" && options.cors.credentials)
   )
     throw new TypeError("Invalid HTTP policy");
@@ -197,7 +217,8 @@ export function createHttpMiddleware(options: HttpMiddlewareOptions) {
     )
       throw new TypeError("Invalid CORS policy");
   }
-  const rateLimit = options.rateLimit && createRequestRateLimit(options.rateLimit);
+  const rateLimit =
+    options.rateLimit && createRequestRateLimit(options.rateLimit);
   return async function handleHttp(
     request: Request,
     next: (request: Request, signal: AbortSignal) => Promise<Response>,
@@ -207,7 +228,9 @@ export function createHttpMiddleware(options: HttpMiddlewareOptions) {
     const requestId = request.headers.get("x-request-id");
     headers.set(
       "X-Request-Id",
-      requestId && /^[\w-]{1,255}$/.test(requestId) ? requestId : crypto.randomUUID(),
+      requestId && /^[\w-]{1,255}$/.test(requestId)
+        ? requestId
+        : crypto.randomUUID(),
     );
     if (options.secureHeaders !== false) {
       const security: Record<string, string> = {
@@ -222,17 +245,22 @@ export function createHttpMiddleware(options: HttpMiddlewareOptions) {
         "X-Permitted-Cross-Domain-Policies": "none",
         "X-XSS-Protection": "0",
         ...(new URL(request.url).protocol === "https:"
-          ? { "Strict-Transport-Security": "max-age=15552000; includeSubDomains" }
+          ? {
+              "Strict-Transport-Security":
+                "max-age=15552000; includeSubDomains",
+            }
           : {}),
         ...options.secureHeaders,
       };
-      for (const [key, value] of Object.entries(security)) headers.set(key, value);
+      for (const [key, value] of Object.entries(security))
+        headers.set(key, value);
     }
     const controller = new AbortController();
     const signal = AbortSignal.any([request.signal, controller.signal]);
     let timer: ReturnType<typeof setTimeout> | undefined;
     async function execute() {
-      const preflight = options.cors && corsHeaders(request, options.cors, headers);
+      const preflight =
+        options.cors && corsHeaders(request, options.cors, headers);
       if (preflight) return preflight;
       if (rateLimit) {
         let result;
@@ -269,7 +297,9 @@ export function createHttpMiddleware(options: HttpMiddlewareOptions) {
       response = signal.aborted
         ? errorResponse({
             status: 408,
-            code: controller.signal.aborted ? "request_timeout" : "request_aborted",
+            code: controller.signal.aborted
+              ? "request_timeout"
+              : "request_aborted",
           })
         : error instanceof HttpPolicyError
           ? errorResponse(error)
@@ -291,6 +321,8 @@ export function createHttpMiddleware(options: HttpMiddlewareOptions) {
       "Server-Timing",
       `${timing ? timing + ", " : ""}total;dur=${(performance.now() - started).toFixed(1)}`,
     );
-    return options.compress ? compressHttpResponse(request, response) : response;
+    return options.compress
+      ? compressHttpResponse(request, response)
+      : response;
   };
 }

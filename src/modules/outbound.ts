@@ -17,7 +17,10 @@ export interface OutboundRetryOptions {
 export class OutboundError extends Error {
   readonly code: "unavailable" | "invalid_response" | "rejected";
   readonly status?: number;
-  constructor(code: "unavailable" | "invalid_response" | "rejected", status?: number) {
+  constructor(
+    code: "unavailable" | "invalid_response" | "rejected",
+    status?: number,
+  ) {
     super(`Outbound request ${code}`);
     this.code = code;
     this.status = status;
@@ -111,9 +114,7 @@ export function createOutboundClient(options: OutboundClientOptions) {
         }
         if (!response.ok) {
           void response.body?.cancel().catch(() => {});
-          if (
-            await strategy.shouldAttemptRetry(attempt, response)
-          ) {
+          if (await strategy.shouldAttemptRetry(attempt, response)) {
             const delay = Math.min(
               30_000,
               parseRetryAfter(response.headers.get("retry-after")) ??
@@ -166,7 +167,9 @@ export function createOutboundClient(options: OutboundClientOptions) {
             bytes.set(chunk, offset);
             offset += chunk.byteLength;
           }
-          return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+          return JSON.parse(
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+          );
         } catch {
           throw new OutboundError("invalid_response");
         } finally {

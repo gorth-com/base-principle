@@ -32,7 +32,9 @@ export function createErrorHandler(options: ErrorHandlerOptions) {
   return function handleError(error: unknown): Response {
     const projected = options.project(error);
     if (projected)
-      return projected instanceof Response ? projected : errorResponse(projected);
+      return projected instanceof Response
+        ? projected
+        : errorResponse(projected);
     options.onUnexpected?.(error);
     return errorResponse({ status: 500, code: "internal_server_error" });
   };

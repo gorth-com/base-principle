@@ -10,7 +10,7 @@ remain available; Nitro hosts do not need to import the Hono configuration.
 | `configs/nitro`      | `createNitroErrorHandler`                                  | Explicit domain/native error projection and optional sanitized diagnostics                                   |
 | `modules/http`       | `createHttpMiddleware`                                     | Web Request/Response callbacks and explicit policy; no env/listener/global store                             |
 | `modules/http`       | `checkRequestBody`, `compressHttpResponse`                 | Reuse byte limits/compression while retaining an existing host middleware's response, quota and proxy policy |
-| `modules/error`      | `errorResponse`, `createErrorHandler`                      | Public status/code/headers/details; compatible with Structure's safe projections                             |
+| `utils/error`        | `errorResponse`, `createErrorHandler`                      | Public status/code/headers/details; compatible with Structure's safe projections                             |
 | `modules/rate-limit` | `createRateLimitStore`, `createRequestRateLimit`           | Atomic shared storage, namespace, trusted client key, quota and health skip policy                           |
 | `modules/outbound`   | `createOutboundClient`, `parseRetryAfter`, `OutboundError` | Exact allowed origins, fetch transport, body/timeout bounds and explicit replay policy                       |
 
@@ -22,9 +22,9 @@ remain available; Nitro hosts do not need to import the Hono configuration.
 | --- | --- |
 | `modules/http/hono`, `modules/http/request`, `modules/http/request-guard` | Hono request handling and guards. The host supplies invalid-body errors, identity verification and context assignment. |
 | `modules/http/nitro-service`, `modules/http/service-errors` | HTTP policy and error projection. Supply trusted quota keys, an atomic store, native response conversion and native error handling. |
-| `modules/http/directory-origin`, `modules/http/resource-origin`, `modules/http/external-https` | Origin validation and bounded HTTPS transport. Use the external HTTPS module only on Node-compatible servers and keep the application's origin registry checks. |
-| `modules/http/service-health`, `modules/http/route-forwarding` | Health responses and manual-redirect forwarding. Supply the registered destination, authorized request headers and a transport appropriate for the runtime. |
-| `modules/rate-limit/postgres` | Atomic quota storage with an injected query runner and one of the supported table names. |
+| `utils/formatter` | Origin validation. |
+| `modules/http/external-https` | Bounded HTTPS transport for Node-compatible servers. Keep the application's origin registry checks. |
+| `modules/http/route-forwarding` | Manual-redirect forwarding. Supply the registered destination, authorized request headers and a transport appropriate for the runtime. |
 | `modules/background/middleware`, `modules/background/queue`, `modules/background/schedule` | Queue dispatch, enqueue after successful mutations and scheduled recovery. Bind the returned handlers to Nitro/Vercel and supply the queue sender, topic and tasks. |
 
 ```ts

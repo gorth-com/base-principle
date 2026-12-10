@@ -9,7 +9,7 @@ import {
   createNitroMiddleware,
   createNitroRequestGuard,
 } from "../src/configs/nitro";
-import { errorResponse } from "../src/modules/error";
+import { errorResponse } from "../src/utils/error";
 import {
   createOutboundClient,
   OutboundError,

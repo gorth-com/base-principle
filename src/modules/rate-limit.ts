@@ -29,7 +29,8 @@ export function createRateLimitStore(options: RateLimitStoreOptions) {
   if (!options.prefix || !Number.isSafeInteger(windowMs) || windowMs <= 0)
     throw new TypeError("Invalid rate-limit store options");
   function key(value: string) {
-    if (!value || value.length > 2048) throw new TypeError("Invalid rate-limit key");
+    if (!value || value.length > 2048)
+      throw new TypeError("Invalid rate-limit key");
     return options.prefix + value;
   }
   function entry(value: RateLimitEntry, now: number) {
@@ -76,7 +77,9 @@ export interface RequestRateLimitOptions {
   limit: number;
   windowMs: number;
   key(request: Request): string | Promise<string>;
-  store: { increment(key: string): Promise<{ totalHits: number; resetTime: Date }> };
+  store: {
+    increment(key: string): Promise<{ totalHits: number; resetTime: Date }>;
+  };
   skip?(request: Request): boolean;
   now?: () => number;
 }
@@ -89,9 +92,11 @@ export function createRequestRateLimit(options: RequestRateLimitOptions) {
   )
     throw new TypeError("Invalid rate-limit policy");
   return async (request: Request) => {
-    if (options.skip?.(request)) return { allowed: true, headers: new Headers() };
+    if (options.skip?.(request))
+      return { allowed: true, headers: new Headers() };
     const key = await options.key(request);
-    if (!key || key.length > 2048) throw new TypeError("Invalid rate-limit key");
+    if (!key || key.length > 2048)
+      throw new TypeError("Invalid rate-limit key");
     const value = await options.store.increment(key),
       now = (options.now ?? Date.now)();
     const reset = value.resetTime.getTime();
@@ -107,7 +112,9 @@ export function createRequestRateLimit(options: RequestRateLimitOptions) {
     const headers = new Headers({
       "RateLimit-Policy": `${options.limit};w=${Math.ceil(options.windowMs / 1000)}`,
       "RateLimit-Limit": String(options.limit),
-      "RateLimit-Remaining": String(Math.max(0, options.limit - value.totalHits)),
+      "RateLimit-Remaining": String(
+        Math.max(0, options.limit - value.totalHits),
+      ),
       "RateLimit-Reset": String(seconds),
     });
     const allowed = value.totalHits <= options.limit;

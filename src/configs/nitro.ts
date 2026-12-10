@@ -1,5 +1,5 @@
 import { createHttpMiddleware, type HttpMiddlewareOptions } from "../modules/http";
-import { createErrorHandler, type ErrorHandlerOptions } from "../modules/error";
+import { createErrorHandler, type ErrorHandlerOptions } from "../utils/error";
 
 /** Structural H3 v2/Nitro 3 boundary: the host supplies its native toResponse. */
 export interface NitroRequestEvent {
