@@ -1,6 +1,6 @@
 {
   "name": "@gorth-com/principle",
-  "version": "0.0.0-beta.3",
+  "version": "0.0.0-beta.4",
   "description": "Configurable Hono middleware and server integrations for HTTP APIs, JOSE, email, and OTP in the gorth-io ecosystem.",
   "type": "module",
   "author": "Gorthenburg",
@@ -145,13 +145,13 @@
   },
   "dependencies": {
     "@better-fetch/fetch": "^1.3.3",
-    "@hono/node-server": "^2.1.11",
+    "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.4",
     "@hono/zod-validator": "^0.9.1",
     "@vercel/otel": "^2.3.0",
     "jose": "^6.3.1",
     "jsonwebtoken": "^9.0.3",
-    "nodemailer": "^10.6.6",
+    "nodemailer": "^10.6.7",
     "otplib": "^13.6.0",
     "qrcode": "^1.5.4"
   },
@@ -160,14 +160,14 @@
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tsdown": "^0.23.9",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "tsdown": "^0.23.10",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "hono": "^5.0.1",
+    "hono": "^5.0.3",
     "hono-openapi": "^1.6.0",
     "hono-rate-limiter": "^0.5.4"
   }
